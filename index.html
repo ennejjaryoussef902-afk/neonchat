@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NeonChat — Messaggistica</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+  <div class="scanline"></div>
+  <div class="noise"></div>
+
+  <!-- Auth Screen -->
+  <div id="auth-screen" class="screen active">
+    <div class="auth-container">
+      <div class="logo-wrap">
+        <div class="logo-glyph">⬡</div>
+        <h1 class="logo-text">NeonChat</h1>
+        <p class="logo-sub">Sistema di messaggistica sicura + AI</p>
+      </div>
+      <div class="auth-form">
+        <div class="input-group">
+          <span class="input-label">UTENTE</span>
+          <input id="username-input" type="text" placeholder="inserisci nickname..." maxlength="20" autocomplete="off"/>
+        </div>
+        <div class="input-group">
+          <span class="input-label">STANZA</span>
+          <input id="room-input" type="text" placeholder="nome stanza (es: generale)..." maxlength="30" autocomplete="off"/>
+        </div>
+        <button id="join-btn" class="btn-primary">
+          <span class="btn-text">CONNETTI</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </div>
+      <div class="auth-status" id="auth-status"></div>
+    </div>
+  </div>
+
+  <!-- Chat Screen -->
+  <div id="chat-screen" class="screen">
+    <div class="chat-layout">
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="user-badge">
+            <div class="avatar" id="my-avatar"></div>
+            <div class="user-info">
+              <span class="user-name" id="my-username"></span>
+              <span class="user-status">● ONLINE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-title">STANZE</div>
+          <ul class="room-list" id="room-list"></ul>
+          <button class="btn-new-room" id="new-room-btn">+ NUOVA STANZA</button>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-title">UTENTI CONNESSI</div>
+          <ul class="user-list" id="user-list"></ul>
+        </div>
+
+        <!-- AI Status panel nella sidebar -->
+        <div class="sidebar-ai">
+          <div class="ai-status-row">
+            <span class="ai-dot" id="ai-dot">●</span>
+            <span class="ai-label" id="ai-label">AI non configurata</span>
+          </div>
+          <button class="btn-configure-ai" id="ai-key-btn">⚙ Configura AI</button>
+        </div>
+
+        <div class="sidebar-footer">
+          <button id="logout-btn" class="btn-logout">⏻ DISCONNETTI</button>
+        </div>
+      </aside>
+
+      <!-- Main Chat -->
+      <main class="chat-main">
+        <div class="chat-header">
+          <div class="room-info">
+            <span class="room-hash">#</span>
+            <span class="room-name" id="current-room-name">generale</span>
+          </div>
+          <div class="header-actions">
+            <span class="users-count" id="room-users-count">0 utenti</span>
+            <button class="btn-icon" id="clear-btn" title="Pulisci chat">🗑</button>
+          </div>
+        </div>
+
+        <!-- API Key Modal -->
+        <div class="modal-overlay" id="api-modal">
+          <div class="modal-box">
+            <div class="modal-title">⬡ Attiva NeonBot AI</div>
+            <p class="modal-desc">
+              Inserisci la tua <strong>Anthropic API Key</strong> per usare Claude.<br/>
+              La chiave viene mantenuta solo in memoria sul server per questa sessione.<br/>
+              <a href="https://console.anthropic.com/" target="_blank">→ Ottieni una chiave gratuita</a>
+            </p>
+            <div class="input-group" style="margin-top:20px">
+              <span class="input-label">API KEY</span>
+              <input id="api-key-input" type="password" placeholder="sk-ant-api03-..." autocomplete="off"/>
+            </div>
+            <p class="modal-hint">
+              oppure avvia il server con:<br/>
+              <code>set ANTHROPIC_API_KEY=sk-ant-... &amp;&amp; python server.py</code>
+            </p>
+            <div class="modal-actions">
+              <button id="api-key-cancel" class="btn-modal-cancel">ANNULLA</button>
+              <button id="api-key-save" class="btn-modal-save">✓ SALVA &amp; ATTIVA</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="messages-container" id="messages">
+          <div class="welcome-msg">
+            <div class="welcome-glyph">⬡</div>
+            <p>Benvenuto in <strong>NeonChat</strong>.<br/>
+            Scrivi <strong>@ai &lt;domanda&gt;</strong> per parlare con Claude.</p>
+          </div>
+        </div>
+
+        <div class="typing-indicator" id="typing-indicator"></div>
+
+        <div class="chat-input-bar">
+          <div class="emoji-picker" id="emoji-picker">
+            <span>😀</span><span>😂</span><span>❤️</span><span>👍</span>
+            <span>🔥</span><span>🎉</span><span>💡</span><span>⚡</span>
+            <span>🌙</span><span>🚀</span><span>💻</span><span>🎮</span>
+          </div>
+          <button class="btn-emoji" id="emoji-btn">😊</button>
+          <input id="msg-input" type="text" placeholder="scrivi un messaggio... (@ai per AI)" autocomplete="off" maxlength="500"/>
+          <button id="ai-quick-btn" class="btn-ai-quick" title="Chiedi all'AI">⬡</button>
+          <span class="char-count" id="char-count">500</span>
+          <button id="send-btn" class="btn-send">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
